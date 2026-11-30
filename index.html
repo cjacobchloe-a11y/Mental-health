@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal Mood & Wellness Tracker</title>
+<style>
+:root{
+  font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+  color:#452633;
+  background:#fff0f5;
+  --burgundy:#70283f;
+  --deep-burgundy:#4f1c30;
+  --pink:#e58eae;
+  --hot-pink:#f3b4ca;
+  --soft-pink:#fbe0e9;
+  --pale-pink:#fff8fb;
+  --line:#edc5d5;
+  --muted:#806875;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;padding:24px;
+  background:
+    radial-gradient(ellipse at 8% 5%,rgba(243,180,202,.34),transparent 32%),
+    radial-gradient(ellipse at 92% 10%,rgba(229,142,174,.22),transparent 30%),
+    linear-gradient(145deg,#fff5f8 0%,#ffedf3 48%,#fff8fb 100%);
+}
+.wrap{max-width:980px;margin:auto}
+header,.panel{
+  background:rgba(255,255,255,.94);
+  border:1px solid var(--line);
+  border-radius:17px;
+  padding:20px;
+  margin-bottom:16px;
+  box-shadow:0 5px 18px rgba(92,35,57,.055);
+}
+header{
+  border-top:6px solid var(--burgundy);
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(120deg,#fff 0%,#fff7fa 58%,#fde7ef 100%);
+}
+header:before{
+  content:"";
+  display:block;
+  height:5px;
+  margin:-20px -20px 17px;
+  background:repeating-linear-gradient(135deg,#70283f 0 9px,#fff 9px 16px,#e58eae 16px 25px,#fff 25px 32px);
+}
+header:after{
+  content:"✳";
+  position:absolute;right:25px;top:24px;
+  color:#d77d9e;font-size:43px;line-height:1;
+  text-shadow:0 0 18px rgba(229,142,174,.35);
+  pointer-events:none;
+}
+h1{font-size:1.55rem;margin:0 75px 6px 0;color:var(--deep-burgundy)}
+h2{font-size:1.08rem;margin:0 0 14px;color:var(--burgundy)}
+p,.hint{color:var(--muted)}
+.hint{font-size:.88rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+label{display:block;font-weight:600;margin:10px 0 5px;color:#593443}
+input,select,textarea,button{font:inherit}
+input,select,textarea{
+  width:100%;padding:10px;border:1px solid #dfc2ce;border-radius:9px;
+  background:var(--pale-pink);color:#452633;
+}
+input:focus,select:focus,textarea:focus{
+  outline:2px solid rgba(217,141,168,.45);border-color:var(--pink)
+}
+textarea{min-height:72px;resize:vertical}
+button{border:0;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:650}
+.primary{background:var(--burgundy);color:white}
+.primary:hover{background:var(--deep-burgundy)}
+.secondary{background:var(--soft-pink);color:var(--deep-burgundy);border:1px solid #edcbd8}
+.danger{background:#fff0f2;color:#8c3049;border:1px solid #edc4d0}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.hour-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:8px}
+.hour label{font-size:.82rem;font-weight:500;margin:0 0 4px}
+.symptoms{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.symptom{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px;border:1px solid var(--line);border-radius:9px;background:#fffafd
+}
+.symptom label{margin:0;font-weight:500}
+.symptom select{width:92px}
+#status{min-height:1.4em;color:#6b2941;font-weight:600}
+.chart{
+  display:flex;align-items:end;gap:8px;min-height:150px;padding:12px 4px 0;
+  border-bottom:1px solid var(--line);overflow-x:auto
+}
+.bar-wrap{min-width:42px;text-align:center;font-size:.75rem;color:var(--muted)}
+.bar{width:28px;margin:0 auto 5px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#f0abc2,#a94c70);min-height:3px}
+.progress-panel{background:linear-gradient(135deg,#fff 0%,#fff4f8 100%)}
+.progress-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.progress-number{font-size:1.35rem;font-weight:750;color:var(--burgundy)}
+.progress-track{height:13px;border-radius:99px;background:#f4dce5;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#d8799e,#a83f68);border-radius:99px;transition:width .2s ease}
+.task-list{display:grid;gap:11px;margin-top:16px}
+.task-row{display:grid;grid-template-columns:112px 1fr 42px;align-items:center;gap:10px;font-size:.88rem}
+.task-name{font-weight:600;color:#593443}
+.task-track{height:8px;background:#f5e1e9;border-radius:99px;overflow:hidden}
+.task-fill{height:100%;width:0;background:linear-gradient(90deg,#f0b4c9,#b45175);border-radius:99px}
+.panel h2:before{content:"";display:inline-block;width:7px;height:17px;border-radius:5px;background:linear-gradient(#e9a1ba,#8d3556);margin-right:9px;vertical-align:-3px}
+small{color:var(--muted)}
+footer{font-size:.82rem;color:var(--muted);padding:8px 2px 28px}
+@media(max-width:600px){body{padding:12px}.panel,header{padding:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Personal Mood & Wellness Tracker</h1>
+<p>Daily records for mood, anxiety, sleep, food and symptoms.</p>
+<div class="hint">Your entries are saved in this browser on this device. They are not automatically uploaded or emailed.</div>
+</header>
+
+<section class="panel progress-panel">
+<div class="progress-top">
+  <div>
+    <h2 style="margin-bottom:4px">Daily check-in progress</h2>
+    <div class="hint">A quick overview of the sections you've filled in today.</div>
+  </div>
+  <div class="progress-number" id="progressNumber">0%</div>
+</div>
+<div class="progress-track" role="progressbar" aria-label="Daily tracker completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overallProgress">
+  <div class="progress-fill" id="overallProgressFill"></div>
+</div>
+<div class="task-list" id="taskList">
+  <div class="task-row"><span class="task-name">Mood</span><div class="task-track"><div class="task-fill" id="taskMood"></div></div><span class="task-value" id="valueMood">0%</span></div>
+  <div class="task-row"><span class="task-name">Anxiety</span><div class="task-track"><div class="task-fill" id="taskAnxiety"></div></div><span class="task-value" id="valueAnxiety">0%</span></div>
+  <div class="task-row"><span class="task-name">Sleep</span><div class="task-track"><div class="task-fill" id="taskSleep"></div></div><span class="task-value" id="valueSleep">0%</span></div>
+  <div class="task-row"><span class="task-name">Food</span><div class="task-track"><div class="task-fill" id="taskFood"></div></div><span class="task-value" id="valueFood">0%</span></div>
+  <div class="task-row"><span class="task-name">Stimulants</span><div class="task-track"><div class="task-fill" id="taskStimulants"></div></div><span class="task-value" id="valueStimulants">0%</span></div>
+  <div class="task-row"><span class="task-name">Symptoms</span><div class="task-track"><div class="task-fill" id="taskSymptoms"></div></div><span class="task-value" id="valueSymptoms">0%</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>Daily entry</h2>
+<label for="entryDate">Date</label><input id="entryDate" type="date">
+<div class="grid">
+<div><label for="mood">Overall mood</label>
+<select id="mood"><option value="">Choose…</option><option value="-3">Very low (-3)</option><option value="-2">Low (-2)</option><option value="-1">A little low (-1)</option><option value="0">Neutral (0)</option><option value="1">A little elevated (+1)</option><option value="2">Elevated (+2)</option><option value="3">Very elevated (+3)</option></select></div>
+<div><label for="moodNotes">Mood notes</label><textarea id="moodNotes" placeholder="Anything you noticed…"></textarea></div>
+<div><label for="sleepHours">Total sleep (hours)</label><input id="sleepHours" type="number" min="0" max="24" step="0.25" placeholder="e.g. 7.5"></div>
+<div><label for="bedtime">Bedtime</label><input id="bedtime" type="time"></div>
+<div><label for="wakeTime">Wake-up time</label><input id="wakeTime" type="time"></div>
+<div><label for="sleepQuality">Sleep quality</label><select id="sleepQuality"><option value="">Choose…</option><option>Very poor</option><option>Poor</option><option>Okay</option><option>Good</option><option>Very good</option></select></div>
+<div><label for="food">Food / meals</label><textarea id="food" placeholder="Meals, snacks, appetite notes…"></textarea></div>
+<div><label for="stimulants">Stimulants / caffeine / relevant substances</label><textarea id="stimulants" placeholder="What, approximate amount, and time…"></textarea></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>Anxiety — hourly (0–10)</h2>
+<p class="hint">0 = no anxiety; 10 = strongest anxiety. Leave hours blank if you did not record them.</p>
+<div id="hours" class="hour-grid"></div>
+</section>
+
+<section class="panel">
+<h2>Daily symptom monitor</h2>
+<p class="hint">Mark Yes or No based on what you noticed today. This checklist is for tracking, not diagnosis.</p>
+<div id="symptoms" class="symptoms"></div>
+<label for="symptomNotes">Additional symptom notes</label><textarea id="symptomNotes" placeholder="Context, duration, or anything else you want to remember…"></textarea>
+</section>
+
+<section class="panel">
+<h2>Mood history</h2>
+<p class="hint">Recent saved daily mood ratings. This is a personal record, not a clinical interpretation.</p>
+<div id="moodChart" class="chart"><small>No mood entries saved yet.</small></div>
+<div id="historyText" class="hint"></div>
+</section>
+
+<section class="panel">
+<h2>Save and export</h2>
+<div class="actions">
+<button class="primary" id="saveBtn">Save this day</button>
+<button class="secondary" id="exportBtn">Export all data (CSV)</button>
+<button class="secondary" id="loadBtn">Load selected date</button>
+<button class="danger" id="deleteBtn">Delete selected date</button>
+</div>
+<p id="status" role="status"></p>
+<p class="hint">For a backup, export the CSV and store it somewhere private. Clearing browser data or changing devices may remove locally saved entries.</p>
+</section>
+
+<footer>Privacy note: this page stores information in this browser's local storage. Anyone with access to this browser profile may be able to view it. Avoid using a shared device. No email or cloud transfer is configured.</footer>
+</div>
+<script>
+const KEY='personalMoodWellnessTracker_v1';
+const symptomNames=[
+ 'Less need for sleep than usual','Unusually high energy','Racing thoughts',
+ 'Talking or thinking faster than usual','More irritable than usual',
+ 'More impulsive than usual','Unusually distracted','Feeling unusually confident or activated',
+ 'Low mood','Less interest or enjoyment','Low energy or fatigue',
+ 'Difficulty concentrating','Feeling unusually anxious','Changes in appetite'
+];
+const $=id=>document.getElementById(id);
+const today=new Date().toLocaleDateString('en-CA');
+$('entryDate').value=today;
+
+for(let h=0;h<24;h++){
+ const wrap=document.createElement('div');wrap.className='hour';
+ const lab=document.createElement('label');lab.htmlFor='anx'+h;
+ lab.textContent=String(h).padStart(2,'0')+':00';
+ const sel=document.createElement('select');sel.id='anx'+h;
+ sel.innerHTML='<option value="">—</option>'+Array.from({length:11},(_,n)=>`<option value="${n}">${n}</option>`).join('');
+ wrap.append(lab,sel);$('hours').append(wrap);
+}
+symptomNames.forEach((name,i)=>{
+ const row=document.createElement('div');row.className='symptom';
+ const lab=document.createElement('label');lab.htmlFor='sym'+i;lab.textContent=name;
+ const sel=document.createElement('select');sel.id='sym'+i;
+ sel.innerHTML='<option value="">—</option><option value="Yes">Yes</option><option value="No">No</option>';
+ row.append(lab,sel);$('symptoms').append(row);
+});
+function getAll(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+function collect(){
+ const anxiety={};for(let h=0;h<24;h++)anxiety[String(h).padStart(2,'0')]=$('anx'+h).value;
+ const symptoms={};symptomNames.forEach((s,i)=>symptoms[s]=$('sym'+i).value);
+ return {date:$('entryDate').value,mood:$('mood').value,moodNotes:$('moodNotes').value,
+ sleepHours:$('sleepHours').value,bedtime:$('bedtime').value,wakeTime:$('wakeTime').value,
+ sleepQuality:$('sleepQuality').value,food:$('food').value,stimulants:$('stimulants').value,
+ anxiety,symptoms,symptomNotes:$('symptomNotes').value,updatedAt:new Date().toISOString()};
+}
+function fill(d){
+ $('mood').value=d.mood||'';$('moodNotes').value=d.moodNotes||'';
+ $('sleepHours').value=d.sleepHours||'';$('bedtime').value=d.bedtime||'';
+ $('wakeTime').value=d.wakeTime||'';$('sleepQuality').value=d.sleepQuality||'';
+ $('food').value=d.food||'';$('stimulants').value=d.stimulants||'';
+ $('symptomNotes').value=d.symptomNotes||'';
+ for(let h=0;h<24;h++)$('anx'+h).value=(d.anxiety||{})[String(h).padStart(2,'0')]||'';
+ symptomNames.forEach((s,i)=>$('sym'+i).value=(d.symptoms||{})[s]||'');
+}
+function renderChart(){
+ const entries=Object.values(getAll()).filter(x=>x.mood!==''&&x.mood!==undefined).sort((a,b)=>a.date.localeCompare(b.date)).slice(-14);
+ const chart=$('moodChart');chart.innerHTML='';
+ if(!entries.length){chart.innerHTML='<small>No mood entries saved yet.</small>';$('historyText').textContent='';return}
+ entries.forEach(e=>{
+  const v=Number(e.mood),height=Math.max(5,((v+3)/6)*112);
+  const w=document.createElement('div');w.className='bar-wrap';
+  const b=document.createElement('div');b.className='bar';b.style.height=height+'px';b.title='Mood rating: '+v;
+  const val=document.createElement('div');val.textContent=(v>0?'+':'')+v;
+  const date=document.createElement('div');date.textContent=e.date.slice(5);
+  w.append(b,val,date);chart.append(w);
+ });
+ $('historyText').textContent='Showing '+entries.length+' most recent mood entries (scale −3 to +3).';
+}
+function updateProgress(){
+ const anxietyCount=Array.from({length:24},(_,h)=>$('anx'+h).value!=='').filter(Boolean).length;
+ const symptomCount=symptomNames.filter((s,i)=>$('sym'+i).value!=='').length;
+ const checks=[
+  [ $('mood').value!==''?100:0,'taskMood','valueMood'],
+  [ Math.round(anxietyCount/24*100),'taskAnxiety','valueAnxiety'],
+  [ Math.round(['sleepHours','bedtime','wakeTime','sleepQuality'].filter(id=>$(id).value!=='').length/4*100),'taskSleep','valueSleep'],
+  [ $('food').value.trim()?100:0,'taskFood','valueFood'],
+  [ $('stimulants').value.trim()?100:0,'taskStimulants','valueStimulants'],
+  [ Math.round(symptomCount/symptomNames.length*100),'taskSymptoms','valueSymptoms']
+ ];
+ let total=0;
+ checks.forEach(([pct,barId,valueId])=>{
+  total+=pct;
+  $(barId).style.width=pct+'%';
+  $(valueId).textContent=pct+'%';
+ });
+ const overall=Math.round(total/checks.length);
+ $('progressNumber').textContent=overall+'%';
+ $('overallProgressFill').style.width=overall+'%';
+ $('overallProgress').setAttribute('aria-valuenow',String(overall));
+}
+document.addEventListener('input',updateProgress);
+document.addEventListener('change',updateProgress);
+
+$('saveBtn').onclick=()=>{
+ const d=collect();if(!d.date){$('status').textContent='Please choose a date.';return}
+ const all=getAll();all[d.date]=d;localStorage.setItem(KEY,JSON.stringify(all));
+ $('status').textContent='Saved on this device for '+d.date+'.';renderChart();
+};
+$('loadBtn').onclick=()=>{
+ const d=getAll()[$('entryDate').value];if(!d){$('status').textContent='No saved entry for that date.';return}
+ fill(d);$('status').textContent='Loaded '+d.date+'.';
+};
+$('deleteBtn').onclick=()=>{
+ const date=$('entryDate').value,all=getAll();
+ if(!all[date]){$('status').textContent='No entry exists for that date.';return}
+ if(confirm('Delete the saved entry for '+date+' from this browser?')){delete all[date];localStorage.setItem(KEY,JSON.stringify(all));fill({});$('status').textContent='Deleted '+date+'.';renderChart()}
+};
+function csvCell(v){let s=String(v??'');return '"'+s.replace(/"/g,'""')+'"'}
+$('exportBtn').onclick=()=>{
+ const all=getAll(),rows=Object.values(all).sort((a,b)=>a.date.localeCompare(b.date));
+ if(!rows.length){$('status').textContent='There is no saved data to export yet.';return}
+ const headers=['date','mood','moodNotes','sleepHours','bedtime','wakeTime','sleepQuality','food','stimulants','symptomNotes',
+ ...Array.from({length:24},(_,h)=>'anxiety_'+String(h).padStart(2,'0')),
+ ...symptomNames.map(s=>'symptom_'+s)];
+ const lines=[headers.map(csvCell).join(',')];
+ rows.forEach(d=>{
+  const vals=[d.date,d.mood,d.moodNotes,d.sleepHours,d.bedtime,d.wakeTime,d.sleepQuality,d.food,d.stimulants,d.symptomNotes,
+   ...Array.from({length:24},(_,h)=>(d.anxiety||{})[String(h).padStart(2,'0')]),
+   ...symptomNames.map(s=>(d.symptoms||{})[s])];
+  lines.push(vals.map(csvCell).join(','));
+ });
+ const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='mood-wellness-tracker.csv';a.click();URL.revokeObjectURL(url);
+ $('status').textContent='CSV export created.';
+};
+const existing=getAll()[$('entryDate').value];if(existing)fill(existing);
+renderChart();
+updateProgress();
+</script>
+</body>
+</html>
